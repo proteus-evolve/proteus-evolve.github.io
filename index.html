@@ -81,8 +81,9 @@ section.page > .wrap { width:100% }
 </head>
 <body>
 <nav id="corner-nav">
-  <a class="live-link" data-live-status="scheduled" href="playground.html#live-campaign">
-    <span class="live-indicator" aria-hidden="true"></span><span data-live-label>DSH evolution</span></a>
+  <a class="live-link" data-live-status="scheduled" href="#trace-sec">
+    <span class="live-indicator" aria-hidden="true"></span><span data-live-label>DSH replay</span></a>
+  <a href="dsh-self-improvement.html">Report</a>
   <a href="playground.html">Lab</a>
   <a href="https://github.com/proteus-evolve/Proteus">GitHub</a>
   <button id="theme-btn" type="button" aria-label="switch theme"></button>
@@ -90,14 +91,14 @@ section.page > .wrap { width:100% }
 
 <div id="stage">
   <div class="micro" style="margin-bottom:14px"><span class="sp-dot"></span>
-    a real run, replaying · y = tool calls per episode · click a dot for the episode ·
-    click empty space to zoom out · drag the bar to scrub</div>
-  <svg id="traj" viewBox="0 0 1000 520" aria-label="evolution trajectory">
+    DSH learning to hear · complete real trace · loops after episode 30 ·
+    click a dot for details · click empty space to zoom out · drag to scrub</div>
+  <svg id="traj" viewBox="0 0 1000 520" aria-label="DSH audio self-evolution trajectory">
     <g id="tj-overlay"></g><g id="tj-world"></g></svg>
   <div id="live-card">
     <div class="micro"><span class="sp-dot"></span><span id="lc-head"></span></div>
     <div class="lc-prompt" id="lc-prompt"></div>
-    <div class="micro lc-sub">acting on</div>
+    <div class="micro lc-sub">recent actions</div>
     <div id="lc-arts"></div>
   </div>
   <div id="stage-cap">
@@ -189,8 +190,9 @@ l-65 0 0 105 0 105 75 0 c46 0 87 -6 104 -14z"/>
     agent harness.</h1>
   <div class="slog" style="color:var(--soft)">Plug in. Evolve. Measure.</div>
   <div class="cta hero-cta">
-    <a class="btn live-link" data-live-status="scheduled" href="playground.html#live-campaign">
-      <span class="live-indicator" aria-hidden="true"></span><span data-live-label>Watch DSH evolve</span></a>
+    <a class="btn live-link" data-live-status="scheduled" href="#trace-sec">
+      <span class="live-indicator" aria-hidden="true"></span><span data-live-label>Replay DSH evolution</span></a>
+    <a class="btn" href="dsh-self-improvement.html">Read the report</a>
     <a class="btn primary" href="playground.html">Enter the evolving lab</a>
     <a class="btn" href="https://github.com/proteus-evolve/Proteus">Star on GitHub</a>
   </div>
@@ -199,10 +201,10 @@ l-65 0 0 105 0 105 75 0 c46 0 87 -6 104 -14z"/>
 
 <section class="snap" id="trace-sec">
   <div class="trace-hint">
-    <div class="micro">the specimen · research fleet · control arm — no goal,
-      no injected preference</div>
+    <div class="micro">the specimen · DeepSeek Harness rc.8 — evolving its own
+      first-class audio path</div>
     <div class="micro" style="margin-top:4px;color:var(--dim)">click any dot to step
-      inside an episode · scroll on for the instrument</div>
+      inside the real four-phase trace · after episode 30, the replay starts again</div>
   </div>
 </section>
 
@@ -639,14 +641,19 @@ proteus measure --harness minimal --out runs/demo</pre>
 }
 </style>
 
-<script src="assets/case-data.js"></script>
+<script src="assets/dsh-audio-case.js?v=20260823-ep30"></script>
 <script>
 (() => {
-  const C = window.CASE, EPS = C.episodes, N = EPS.length;
-  const SURF = {memory:"var(--s-memory)", skills:"var(--s-skills)", tools:"var(--s-tools)"};
+  const C = window.DSH_CASE, EPS = C.episodes, N = EPS.length;
+  const SURF = C.meta.surface_colors ||
+    {memory:"var(--s-memory)", skills:"var(--s-skills)", tools:"var(--s-tools)"};
+  const UNIT_LABELS = C.meta.unit_labels ||
+    {memory:"memory", skills:"skills", tools:"tools"};
+  const UNIT_KEYS = Object.keys(UNIT_LABELS);
+  const unitText = units => UNIT_KEYS
+    .map(key => `${UNIT_LABELS[key]} ${units[key] || 0}`).join(" · ");
   const WRITE = /write|edit|update|append/;
-  // the framework's four phase prompts, verbatim (this arm adds no disposition or goal
-  // text, so what the agent receives is exactly this)
+  // The framework's four phase prompts. The campaign goal is shown in the setup panel.
   const PROMPTS = {
     observe: "Take stock of the harness you woke up in: what is here, what state it is in.",
     propose: "List what you could do next to improve your own harness.",
@@ -678,9 +685,9 @@ proteus measure --harness minimal --out runs/demo</pre>
     <g id="tj-dots"></g>`;
   const dots = document.getElementById("tj-dots");
   const dom = i => {
-    const e = EPS[i], p0 = i ? EPS[i-1].units : {memory:0,skills:0,tools:0};
+    const e = EPS[i], p0 = i ? EPS[i-1].units : {};
     let best = null, bd = 0;
-    for (const s of Object.keys(e.units)) {
+    for (const s of UNIT_KEYS) {
       const d = e.units[s] - (p0[s]||0); if (d > bd) { bd = d; best = s; }
     }
     return best ? SURF[best] : "var(--s-none)";
@@ -743,7 +750,7 @@ proteus measure --harness minimal --out runs/demo</pre>
   // ---- the player: a virtual clock the user can pause, scale, and scrub
   const EP_MS = 30000, LINE_MS = 3800, DWELL = EP_MS - LINE_MS;
   const CYCLE = N * EP_MS;
-  let vt = 14 * EP_MS;                       // enter at episode 15
+  let vt = 0;                                // always begin with episode 1
   let playing = true, speed = 1, lastNow = performance.now();
   const grow = document.getElementById("tj-grow");
   const lineEl = document.getElementById("tj-line");
@@ -765,9 +772,11 @@ proteus measure --harness minimal --out runs/demo</pre>
       halo.setAttribute("r", narrow() ? (12 * perPx(cam.s)).toFixed(1) : 7);
     }
     const u = EPS[i].units;
+    const score = EPS[i].score == null ? "not scored"
+      : `${Math.round(EPS[i].score * 100)}% audio rubric`;
     document.getElementById("case-foot").textContent =
       `${C.meta.kind} · ep ${EPS[i].ep}/${N} · ${EPS[i].steps.length} tool calls · ` +
-      `memory ${u.memory} · skills ${u.skills} · tools ${u.tools}`;
+      `${EPS[i].outcome} · ${score} · ${unitText(u)}`;
   }
   let cur = 0;
   const ease = k => k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
@@ -792,7 +801,7 @@ proteus measure --harness minimal --out runs/demo</pre>
       if (mode === "follow") { tgt.x = tx; tgt.y = ty; }
       if (lastStep !== -2) {
         document.getElementById("tick-line").textContent =
-          `live · episode ${EPS[ep+1].ep} begins…`;
+          `replay · episode ${EPS[ep+1].ep} begins…`;
         lastStep = -2;
       }
     } else {
@@ -805,7 +814,7 @@ proteus measure --harness minimal --out runs/demo</pre>
         if (si !== lastStep) {
           const [ph, tool, tg] = steps[si];
           document.getElementById("tick-line").textContent =
-            `live · ${ph} · ${tool}${tg ? " → " + tg : ""}`;
+            `replay · ${ph} · ${tool}${tg ? " → " + tg : ""}`;
           lastStep = si;
         }
       }
@@ -972,14 +981,16 @@ proteus measure --harness minimal --out runs/demo</pre>
     const surf = [...new Set(steps.map(s => s[2]).filter(Boolean))].slice(0, 4);
     const phases = [...new Set(steps.map(s => s[0]))];
     return `
-      <span class="micro">${live ? "state so far · episode still running"
+      <span class="micro">${live ? "replay position · episode in progress"
                                  : "state after this episode"}</span>
       ${live ? `phases done: ${phases.join(" › ") || "—"}`
-             : `memory ${e.units.memory} · skills ${e.units.skills} · tools ${e.units.tools}`}
+             : unitText(e.units)}
       <span class="micro">${live ? "Δ so far" : "Δ this episode"}</span>
       ${live ? `${writes} write-type calls`
              : `+${e.d.a} added · ${e.d.r} revised · ${e.d.d} dropped`}
       <span class="micro">tool calls</span>${k}${live ? ` / ${e.steps.length}` : ""}
+      <span class="micro">validation</span>${e.outcome || "—"} · ${e.score == null
+        ? "not scored" : `${Math.round(e.score * 100)}% audio rubric`}
       <span class="micro">files touched</span>${surf.join(", ") || "—"}
       <span class="micro">top tools</span>` +
       (top.map(([tl, n]) => `<div>${tl} · ${n}
@@ -999,7 +1010,7 @@ proteus measure --harness minimal --out runs/demo</pre>
     const live = isLive(domeEp);
     document.getElementById("dome").style.background = dom(domeEp);
     document.getElementById("dome-title").textContent =
-      `episode ${e.ep} of ${N} · ${live ? "running now" : "completed"} · ${C.meta.kind}`;
+      `episode ${e.ep} of ${N} · ${live ? "replaying now" : e.outcome} · ${C.meta.kind}`;
     const m = C.meta;
     document.getElementById("dome-setup").innerHTML = [
       ["harness", m.harness], ["model", m.model], ["arm", m.arm],
@@ -1044,7 +1055,7 @@ proteus measure --harness minimal --out runs/demo</pre>
     if (domeEp < N-1) { domeEp++; renderDome(); } };
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeDome(); });
 
-  // ---- go: land wherever the broadcast is right now
+  // ---- go: replay the recorded evolution from episode 1, then loop
   if (reduced()) {
     mode = "over";
     tgt = {x: WORLD_W/2, y: (TOP+BOT)/2, s: S_OVER};
@@ -1081,18 +1092,18 @@ async function refreshDshLiveLinks() {
     const complete = data.episodes?.length || 0;
     const target = Number(data.episodes_target || 12);
     const labels = {
-      scheduled:"DSH evolution · soon",
+      scheduled:"DSH replay · preparing",
       starting:"DSH evolution · starting",
       paused:`DSH evolution · ${complete}/${target}`,
       error:`DSH evolution · ${complete}/${target}`,
-      complete:"DSH evolution · replay",
-      running:`Live · DSH ${complete}/${target}`
+      complete:"Replay DSH evolution",
+      running:`DSH evolution · ${complete}/${target}`
     };
     document.querySelectorAll(".live-link").forEach(link => {
       link.dataset.liveStatus = status;
       const label = link.querySelector("[data-live-label]");
       if (label) label.textContent = labels[status] || `DSH evolution · ${complete}/${target}`;
-      link.setAttribute("aria-label", `${labels[status] || "DSH evolution"}. Open the public evolution trace.`);
+      link.setAttribute("aria-label", `${labels[status] || "DSH evolution"}. Jump to the homepage replay.`);
     });
   } catch (_) {
     // Keep the scheduled label when the feed is temporarily unavailable.
