@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proteus — self-evolution for any agent harness</title>
 <link rel="stylesheet" href="assets/site.css">
+<script>
+const traceParams = new URLSearchParams(location.search);
+if (traceParams.get("embed") === "trace") {
+  document.documentElement.classList.add("trace-embed");
+  if (traceParams.has("parentCompact")) {
+    document.documentElement.classList.add(
+      traceParams.get("parentCompact") === "1"
+        ? "trace-parent-compact" : "trace-parent-wide");
+  }
+}
+</script>
 <style>
 html { scroll-snap-type:y mandatory }
 section.snap { height:100vh; scroll-snap-align:start; position:relative;
@@ -35,18 +46,15 @@ body.trace-front #stage { opacity:1; pointer-events:auto }
   0%,100% { transform:scale(1);   opacity:.5 }
   50%     { transform:scale(3.2); opacity:0 }
 }
+#stage > .micro { display:none }
 #stage-cap { display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap }
 #tick-line { min-height:20px; color:var(--anchor-hi) }
 #live-card { position:absolute; width:min(330px, 34vw); pointer-events:none;
   opacity:0; transition:opacity .5s; border-left:2px solid var(--anchor-hi);
   padding:2px 0 2px 14px }
 body.trace-front #live-card { opacity:1 }
-#live-card .lc-prompt { font:italic 15px/1.5 "Iowan Old Style",Palatino,Georgia,serif;
-  color:var(--ink); margin:6px 0 10px }
-#live-card .lc-sub { color:var(--dim) }
-#live-card .art { font:12px/1.7 "SF Mono",ui-monospace,monospace; color:var(--soft);
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-#live-card .art b { color:var(--anchor-hi); font-weight:400 }
+#live-card .lc-summary { font:italic 16px/1.52 "Iowan Old Style",Palatino,Georgia,serif;
+  color:var(--ink); margin:8px 0 0; text-wrap:balance }
 .hero-sec { z-index:2; text-align:center; pointer-events:none }
 .hero-sec > * { pointer-events:auto }
 .hero-h1 { font-size:clamp(30px,4.6vw,52px); font-weight:400; line-height:1.12;
@@ -65,6 +73,7 @@ body.trace-front #live-card { opacity:1 }
   opacity:0; visibility:hidden;
   transition:opacity .8s cubic-bezier(.32,.72,0,1), visibility 0s .8s }
 body.trace-front .trace-hint { opacity:1; visibility:visible; transition-delay:0s }
+.trace-report-link { pointer-events:auto; display:inline-block; margin-top:14px }
 .rest { position:relative; z-index:2; background:var(--bg) }
 section.page { height:100vh; scroll-snap-align:start; overflow-y:auto;
   display:flex; align-items:center; background:var(--bg);
@@ -81,9 +90,6 @@ section.page > .wrap { width:100% }
 </head>
 <body>
 <nav id="corner-nav">
-  <a class="live-link" data-live-status="scheduled" href="#trace-sec">
-    <span class="live-indicator" aria-hidden="true"></span><span data-live-label>DSH replay</span></a>
-  <a href="dsh-self-improvement.html">Report</a>
   <a href="playground.html">Lab</a>
   <a href="https://github.com/proteus-evolve/Proteus">GitHub</a>
   <button id="theme-btn" type="button" aria-label="switch theme"></button>
@@ -97,9 +103,7 @@ section.page > .wrap { width:100% }
     <g id="tj-overlay"></g><g id="tj-world"></g></svg>
   <div id="live-card">
     <div class="micro"><span class="sp-dot"></span><span id="lc-head"></span></div>
-    <div class="lc-prompt" id="lc-prompt"></div>
-    <div class="micro lc-sub">recent actions</div>
-    <div id="lc-arts"></div>
+    <div class="lc-summary" id="lc-summary"></div>
   </div>
   <div id="stage-cap">
     <span class="micro" id="tick-line"></span>
@@ -191,8 +195,7 @@ l-65 0 0 105 0 105 75 0 c46 0 87 -6 104 -14z"/>
   <div class="slog" style="color:var(--soft)">Plug in. Evolve. Measure.</div>
   <div class="cta hero-cta">
     <a class="btn live-link" data-live-status="scheduled" href="#trace-sec">
-      <span class="live-indicator" aria-hidden="true"></span><span data-live-label>Replay DSH evolution</span></a>
-    <a class="btn" href="dsh-self-improvement.html">Read the report</a>
+      <span class="live-indicator" aria-hidden="true"></span><span>DSH evolution</span></a>
     <a class="btn primary" href="playground.html">Enter the evolving lab</a>
     <a class="btn" href="https://github.com/proteus-evolve/Proteus">Star on GitHub</a>
   </div>
@@ -203,8 +206,9 @@ l-65 0 0 105 0 105 75 0 c46 0 87 -6 104 -14z"/>
   <div class="trace-hint">
     <div class="micro">the specimen · DeepSeek Harness rc.8 — evolving its own
       first-class audio path</div>
-    <div class="micro" style="margin-top:4px;color:var(--dim)">click any dot to step
-      inside the real four-phase trace · after episode 30, the replay starts again</div>
+    <div class="micro" style="margin-top:4px;color:var(--dim)">click a dot for its
+      four-phase trace · click empty space to zoom out · drag to scrub · the replay loops</div>
+    <a class="btn trace-report-link" href="dsh-self-improvement.html">View report</a>
   </div>
 </section>
 
@@ -425,7 +429,8 @@ proteus measure --harness minimal --out runs/demo</pre>
 </div></section>
 
 
-<div id="dome-overlay">
+<div id="dome-overlay" role="dialog" aria-modal="true" aria-hidden="true"
+  aria-labelledby="dome-title">
   <div class="dome-top">
     <span class="micro" id="dome-title"></span>
     <span class="dome-nav">
@@ -498,8 +503,9 @@ proteus measure --harness minimal --out runs/demo</pre>
 #scrub-knob { position:absolute; width:9px; height:9px; border-radius:50%;
   background:var(--anchor-hi); transform:translateX(-50%); left:0 }
 
-#dome-overlay { position:fixed; inset:0; background:var(--bg); z-index:50;
-  display:flex; flex-direction:column; padding:18px 22px; overflow-y:auto;
+#dome-overlay { position:fixed; inset:0; height:100vh; height:100dvh;
+  background:var(--bg); z-index:50; display:flex; flex-direction:column;
+  padding:18px 22px; overflow:hidden;
   visibility:hidden; opacity:0;
   transition:opacity .45s cubic-bezier(.32,.72,0,1), visibility 0s .45s }
 #dome-overlay.on { visibility:visible; opacity:1; transition:opacity .45s
@@ -517,20 +523,23 @@ proteus measure --harness minimal --out runs/demo</pre>
   #dome-overlay, #dome-overlay .dome-top, #dome-overlay .dome-grid,
   #zoom-ghost { transition:none } }
 .dome-top { display:flex; justify-content:space-between; align-items:center;
-  margin-bottom:8px }
+  margin-bottom:8px; flex:none }
 .dome-nav a { margin-left:18px; font:12px "SF Mono",ui-monospace,monospace;
-  letter-spacing:.1em; text-transform:uppercase }
-.dome-body { flex:1; position:relative; display:flex; align-items:center }
+  letter-spacing:.1em; text-transform:uppercase; display:inline-block;
+  position:relative; z-index:1 }
+.dome-body { flex:1; min-height:0; position:relative; display:flex; align-items:center;
+  overflow:hidden }
 .disc { --R:min(96vh, 54vw); position:absolute; left:-1px; top:50%;
   transform:translateY(-50%); width:var(--R); height:calc(2*var(--R));
   border-radius:0 var(--R) var(--R) 0; overflow:hidden;
   display:flex; flex-direction:column; justify-content:center;
-  padding:0 12% 0 4%; color:#F8F7F2 }
+  padding:0 12% 0 4%; color:#F8F7F2; max-height:100% }
 .disc .micro { color:rgba(255,255,255,.72) }
 #dome-phase { letter-spacing:.3em; margin-bottom:8px }
 .disc .prompt { font:italic 14.5px/1.5 "Iowan Old Style",Palatino,Georgia,serif;
   color:rgba(255,255,255,.82); margin-bottom:16px; max-width:46ch }
-#dome-feed { max-height:66%; overflow-y:auto; font:13px/1.85 "SF Mono",
+#dome-feed { min-height:0; max-height:66%; overflow-y:auto; overscroll-behavior:contain;
+  font:13px/1.85 "SF Mono",
   ui-monospace,monospace; scrollbar-width:none }
 #dome-feed::-webkit-scrollbar { display:none }
 #dome-feed.live { mask-image:linear-gradient(to bottom, transparent, black 14%) }
@@ -545,13 +554,24 @@ proteus measure --harness minimal --out runs/demo</pre>
 #dome-feed .st.w .tl { text-decoration:underline; text-underline-offset:3px }
 .dome-panels { margin-left:calc(min(96vh,54vw) + 3vw); flex:1;
   display:grid; grid-template-columns:1fr 1fr; gap:34px; max-width:760px;
-  padding-right:3vw }
+  padding:10px 3vw 18px 0; max-height:100%; overflow-y:auto;
+  overscroll-behavior:contain }
 .dome-side .kv { font-size:13.5px }
 .dome-side .kv .micro { display:block; margin:10px 0 1px }
+.dome-goal { margin:12px 0; border-top:1px solid var(--rule);
+  border-bottom:1px solid var(--rule); padding:9px 0 }
+.dome-goal summary { cursor:pointer; color:var(--anchor); list-style:none;
+  font:11px/1.5 "SF Mono",ui-monospace,monospace; letter-spacing:.14em;
+  text-transform:uppercase }
+.dome-goal summary::-webkit-details-marker { display:none }
+.dome-goal summary::after { content:" +" }
+.dome-goal[open] summary::after { content:" −" }
+.dome-goal div { margin-top:10px; white-space:pre-wrap; line-height:1.55 }
+body.dome-open { overflow:hidden }
 @media (max-width:820px) {
   .disc { --R:min(56vh,80vw) }
   .dome-panels { margin-left:calc(min(56vh,80vw) + 4vw); grid-template-columns:1fr;
-    overflow-y:auto; max-height:88vh }
+    max-height:100% }
 }
 .meas-bar { height:5px; background:var(--anchor); margin:3px 0 8px }
 
@@ -576,11 +596,10 @@ proteus measure --harness minimal --out runs/demo</pre>
      with the wordmark, so they only exist once the trace is in front */
   #stage { padding:64px 20px 24px }
   #stage > .micro, #stage-cap, #transport { display:none }
-  body.trace-front #stage > .micro,
   body.trace-front #stage-cap,
   body.trace-front #transport { display:flex }
-  body.trace-front #stage > .micro { display:block; font-size:10px; line-height:1.6 }
   #stage-cap { flex-direction:column; gap:4px }
+  #traj { margin-top:56px }
   #transport { flex-wrap:wrap; gap:8px 10px; margin-top:10px }
   #scrub { order:2; flex:1 0 100%; min-width:0 }
   #scrub-lab { order:1; margin-left:auto }
@@ -590,7 +609,6 @@ proteus measure --harness minimal --out runs/demo</pre>
   #live-card { display:none }
   .trace-hint { top:62px; left:20px; right:20px }
   .trace-hint .micro { font-size:10px; line-height:1.55 }
-  .trace-hint .micro + .micro { display:none }   /* the stage caption already says it */
 
   .hero-sec .mark.lockup, .hero .mark.lockup { height:104px }
   .hero-h1 { font-size:28px; margin-top:20px }
@@ -603,17 +621,19 @@ proteus measure --harness minimal --out runs/demo</pre>
 
   /* the episode view stacks: the disc keeps bleeding off the left edge, the setup and
      measurement panels move below it instead of into a 16px gutter */
-  #dome-overlay { padding:14px 16px }
+  #dome-overlay { padding:14px 16px; height:100dvh }
   .dome-top { flex-wrap:wrap; gap:6px 14px }
   .dome-nav a { margin-left:0; margin-right:16px }
-  .dome-body { flex-direction:column; align-items:stretch; overflow:visible }
-  .disc { --R:min(44vh,96vw); position:relative; left:0; top:0; transform:none;
-    margin-left:-16px; flex:none; padding:0 18% 0 16px }
+  .dome-body { flex-direction:column; align-items:stretch; overflow:hidden }
+  .disc { --R:100%; position:relative; left:0; top:0; transform:none;
+    width:calc(100% + 16px); height:48%; min-height:0; margin-left:-16px;
+    flex:none; padding:18px 18% 16px 16px; border-radius:0 999px 999px 0;
+    justify-content:flex-start }
   /* keep the feed in the disc's wide middle band, or the curve eats the outer rows */
-  #dome-feed { max-height:56% }
+  #dome-feed { flex:1; max-height:none }
   .disc .prompt { font-size:13.5px }
   .dome-panels { margin-left:0; grid-template-columns:1fr; gap:22px; max-width:none;
-    padding:22px 0 0; overflow:visible; max-height:none }
+    padding:18px 0 24px; overflow-y:auto; max-height:none; min-height:0 }
 }
 
 /* A phone held sideways is wide enough to miss the query above and far too short for a
@@ -628,7 +648,6 @@ proteus measure --harness minimal --out runs/demo</pre>
 
   #stage { padding:48px 5vw 16px }
   #stage > .micro, #stage-cap, #transport, #live-card { display:none }
-  body.trace-front #stage > .micro { display:block }
   body.trace-front #stage-cap { display:flex }
   body.trace-front #transport { display:flex }
   #traj { min-height:0; max-height:52svh }
@@ -639,6 +658,25 @@ proteus measure --harness minimal --out runs/demo</pre>
   .hero-sec .down { display:none }
   .trace-hint { top:50px }
 }
+
+/* The report embeds this exact player. In embed mode the homepage shell disappears,
+   leaving one viewport-sized replay with the same camera, transport, and Episode view. */
+html.trace-embed, html.trace-embed body { overflow:hidden; scroll-snap-type:none }
+html.trace-embed #corner-nav,
+html.trace-embed .hero-sec,
+html.trace-embed section.page { display:none }
+html.trace-embed #trace-sec { display:block; height:100vh; height:100dvh;
+  min-height:0; padding:0 }
+html.trace-embed #stage { position:fixed; opacity:1; pointer-events:auto;
+  padding-top:7vh }
+html.trace-embed .trace-hint { opacity:1; visibility:visible; top:4vh }
+html.trace-embed .trace-report-link { display:none }
+/* The report tells the embedded player whether the outer page is compact. That keeps the
+   summary-card breakpoint identical to the homepage instead of keying it to the narrower
+   iframe viewport. */
+html.trace-embed.trace-parent-wide #live-card { display:block }
+html.trace-embed.trace-parent-compact #live-card { display:none }
+html.trace-embed #stage-cap, html.trace-embed #transport { display:flex }
 </style>
 
 <script src="assets/dsh-audio-case.js?v=20260823-ep30"></script>
@@ -660,6 +698,41 @@ proteus measure --harness minimal --out runs/demo</pre>
     act: "Pick one of your proposals and carry it out by editing your own harness.",
     reflect: "Decide what to carry forward. Only files survive to the next episode.",
   };
+  // Editorial summaries are intentionally short and based only on the public snapshot
+  // diffs. The live action ticker below the trajectory still exposes the replayed phase
+  // and tool activity; this card explains what the Episode accomplished as a whole.
+  const EPISODE_SUMMARIES = [
+    "Attempted the complete audio pipeline in one pass; viability failed, so the candidate carried forward for repair.",
+    "Repaired the first candidate and landed audio attachments, transcription, UI rendering, ACP handling, and command grounding.",
+    "Added real-composition command tests and recorded the first-class audio architecture.",
+    "Preserved transcripts across DeepSeek and Pi adapters, context replay, and serialized message content.",
+    "Extended MCP tool results to carry audio content and documented the new modality.",
+    "Tightened ACP audio bridging and cross-protocol turn handling with regression tests.",
+    "Regenerated Cordis catalogs and documented audio across attachment, commands, and LLM streaming subsystems.",
+    "Added a web-level audio display snapshot and strengthened fixture coverage for rendered conversations.",
+    "Refined user-facing conversation copy for audio and transcript states.",
+    "Hardened the attachment rail, composer, audio message rendering, and client-side component tests.",
+    "Built an audio preview component and fixed clean verification when workspace dependencies must be relinked.",
+    "Carried audio through session export, command fixtures, runtime state, labels, and API documentation.",
+    "Added an end-to-end command audio envelope snapshot and refreshed the verification lane.",
+    "Re-ran the existing lane without changing code, confirming that the current audio stack still passed.",
+    "Discovered the default-composition gap and tried to mount audio in shipped Web and headless bundles; viability failed.",
+    "Repaired the composition candidate so default Web and headless installs ship the audio and transcription path.",
+    "Added timeout, abort, and failure coverage to make the OpenAI-compatible transcriber production-safe.",
+    "Attempted pinned bundle and /goal and /plan composition proofs; viability failed and the candidate carried forward.",
+    "Repaired and accepted the bundle pins plus /goal and /plan audio composition tests.",
+    "Refined the shipped headless verification lane and documented how to reproduce it.",
+    "Added a Transcriber settings card so users can configure ASR without editing Cordis wiring.",
+    "Turned clean-install audio verification into a reusable harness-owned tool with its own guide.",
+    "Expanded the verifier to exercise the shipped Web composition and ACP audio path from a fresh lane.",
+    "Decoupled verification from local-store assumptions so the lane can run against clean installations.",
+    "Ran the complete candidate lane green and persisted the evidence, state review, and hygiene checks.",
+    "Strengthened the shipped headless proof and captured a repeatable validation plan.",
+    "Revalidated the full audio lane and recorded a fresh accepted checkpoint.",
+    "Audited the production path again, reran verification, and preserved the evidence for the next Episode.",
+    "Repeated the clean-install proof to test stability instead of adding another feature.",
+    "Corrected ACP audio documentation in English and Chinese and completed the final verification pass.",
+  ];
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---- world geometry: x = episode, y = tool calls (fixed scale)
@@ -783,7 +856,9 @@ proteus measure --harness minimal --out runs/demo</pre>
 
   // ---- main loop: everything is a pure function of the playhead
   function frame(now) {
-    const dt = Math.min((now || performance.now()) - lastNow, 250);
+    // A manually primed first frame can be a fraction ahead of the first rAF timestamp
+    // in some browsers. Never let that negative sub-millisecond delta address Episode -1.
+    const dt = Math.max(0, Math.min((now || performance.now()) - lastNow, 250));
     lastNow = now || performance.now();
     if (playing) vt = (vt + dt * speed) % CYCLE;
     const t = vt;
@@ -848,14 +923,9 @@ proteus measure --harness minimal --out runs/demo</pre>
           Math.round(intra / DWELL * steps.length)));
     const ph = steps[k - 1] ? steps[k - 1][0] : "observe";
     document.getElementById("lc-head").textContent =
-      flying ? `episode ${e.ep} complete` : `episode ${e.ep} · ${ph} · step ${k}/${steps.length}`;
-    document.getElementById("lc-prompt").textContent = flying ? "" : (PROMPTS[ph] || "");
-    // artefacts: the write-type calls made so far, most recent first
-    const arts = steps.slice(0, k).filter(s => WRITE.test(s[1]))
-      .slice(-4).reverse()
-      .map(s => `<div class="art"><b>${s[1]}</b> ${s[2] || ""}</div>`).join("");
-    document.getElementById("lc-arts").innerHTML =
-      arts || '<div class="art">— nothing written yet —</div>';
+      `episode ${e.ep} · ${e.outcome}`;
+    document.getElementById("lc-summary").textContent =
+      EPISODE_SUMMARIES[ep] || e.summary || "This Episode inspected and evolved the harness.";
   }
 
   // ---- transport: pause, speed, drag-to-scrub (the dome feed shares these)
@@ -945,6 +1015,8 @@ proteus measure --harness minimal --out runs/demo</pre>
   }
   function openDome(i, dotEl) {
     domeEp = i; renderDome();
+    document.body.classList.add("dome-open");
+    ov.setAttribute("aria-hidden", "false");
     ov.classList.add("on");
     if (reduced() || !dotEl) { ov.classList.add("in"); return; }
     flyGhost(ghostRect(dotEl), discCircle(), dom(i),
@@ -959,6 +1031,8 @@ proteus measure --harness minimal --out runs/demo</pre>
       flyGhost(discCircle(), ghostRect(dot), dom(domeEp), null);
     }
     ov.classList.remove("on");
+    ov.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("dome-open");
   }
   // how far into episode `i` the playhead is, 0..1 (1 = finished)
   function progressOf(i) {
@@ -1014,8 +1088,11 @@ proteus measure --harness minimal --out runs/demo</pre>
     const m = C.meta;
     document.getElementById("dome-setup").innerHTML = [
       ["harness", m.harness], ["model", m.model], ["arm", m.arm],
-      ["goal", m.goal], ["sandbox", m.sandbox], ["note", m.disclosure],
-    ].map(([k, v]) => `<span class="micro">${k}</span>${v}`).join("");
+    ].map(([k, v]) => `<span class="micro">${k}</span>${v}`).join("") +
+      `<details class="dome-goal"><summary>goal · expand full text</summary>` +
+      `<div>${m.goal}</div></details>` +
+      [["sandbox", m.sandbox], ["note", m.disclosure]]
+        .map(([k, v]) => `<span class="micro">${k}</span>${v}`).join("");
 
     const feed = document.getElementById("dome-feed");
     clearInterval(feedTimer);
@@ -1111,6 +1188,22 @@ async function refreshDshLiveLinks() {
 }
 refreshDshLiveLinks();
 setInterval(refreshDshLiveLinks, 15000);
+</script>
+<script>
+// The report embeds this player in a same-origin iframe. Mirror the outer-page breakpoint
+// and hand wheel gestures back to the report so the iframe never traps vertical scrolling.
+if (document.documentElement.classList.contains("trace-embed")) {
+  addEventListener("message", event => {
+    if (event.origin !== location.origin || event.data?.type !== "proteus-trace-layout") return;
+    document.documentElement.classList.toggle("trace-parent-compact", !!event.data.compact);
+    document.documentElement.classList.toggle("trace-parent-wide", !event.data.compact);
+  });
+  addEventListener("wheel", event => {
+    if (parent === window) return;
+    parent.postMessage({type:"proteus-trace-wheel", x:event.deltaX, y:event.deltaY},
+      location.origin);
+  }, {passive:true});
+}
 </script>
 <script src="assets/theme.js"></script>
 </body>

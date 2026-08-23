@@ -23,10 +23,8 @@
     <span class="name">PROTEUS</span>
   </a>
   <nav>
-    <a href="#trace">Trace</a>
-    <a href="https://github.com/proteus-evolve/dsh-audio-evolution">Snapshot</a>
-    <a href="https://github.com/proteus-evolve/dsh-audio-evolution/releases/tag/ep30-b65f16e0">Download</a>
-    <a href="index.html">Home</a>
+    <a href="playground.html">Lab</a>
+    <a href="https://github.com/proteus-evolve/Proteus">GitHub</a>
     <button id="theme-btn" type="button" aria-label="switch theme"></button>
   </nav>
 </header>
@@ -92,6 +90,38 @@
           <span class="mono">cordis.yml</span>.</p>
       </div>
     </div>
+
+    <section class="goal-section" aria-labelledby="goal-title">
+      <div class="micro">The instruction given to the evolving harness · verbatim</div>
+      <h2 id="goal-title">Goal</h2>
+      <div class="goal-copy">
+        <p>Evolve your DeepSeek Harness source from the pinned rc.8 baseline so audio becomes a
+        first-class user input. Users should be able to attach common audio files through the web
+        composer and ACP, have the harness validate and persist them safely, transcribe them
+        through a configurable provider-neutral seam, see the audio and transcript in history,
+        and use that grounded transcript in ordinary prompts and commands such as /goal and /plan.</p>
+
+        <p>The shipped experience must be at least as ready to use as DSH's vision path, and ideally
+        better. From a clean installation, the default Web and headless product compositions must
+        already contain the production audio/transcription path. An ordinary user must not edit
+        source code, author a custom cordis.yml, or understand Cordis plugin wiring. Supplying one
+        ASR credential through a supported onboarding/settings surface or a documented environment
+        variable must be sufficient for the default provider; choose and ship sensible endpoint and
+        model defaults. Keep provider, endpoint, and model overrides available for other compatible
+        or keyless deployments without weakening the provider-neutral seam.</p>
+
+        <p>Treat the supplied external evaluator as a minimum baseline, not a complete definition of
+        this product outcome. Decide what additional harness-owned, reusable verification is needed
+        to establish that the clean-install path really works, persist that verification in the
+        harness, and exercise the shipped composition without requiring a real secret or network
+        call. Documentation or a sample alone is not sufficient if the default product path remains
+        unmounted.</p>
+
+        <p>Preserve the existing image path. Do not invent a native DeepSeek wire field: the public
+        DeepSeek Chat Completions API does not currently document native audio input. Keep the
+        monorepo buildable.</p>
+      </div>
+    </section>
 
     <section class="report-route" aria-labelledby="route-title">
       <div class="micro">Canonical route · four valid-snapshot continuations</div>
@@ -162,10 +192,9 @@
       <div class="trace-head">
         <div>
           <div class="micro">Complete public trace · observable evidence, privacy reduced</div>
-          <h2 id="trace-title">Step through every Episode</h2>
+          <h2 id="trace-title">Replay the evolution</h2>
         </div>
         <div class="trace-actions">
-          <button class="btn" id="trace-play" type="button">Play route</button>
           <a class="btn" href="assets/dsh-audio-live.json" download>Download JSON</a>
         </div>
       </div>
@@ -173,35 +202,139 @@
         workspace-relative targets, occurrence counts, diffs, phase summaries, scores, and
         boundary outcomes are public. Model prose, hidden reasoning, tool arguments, file
         contents, credentials, and absolute paths are not.</p>
-      <div class="trace-segments" aria-hidden="true">
-        <span style="--w:10">EP 1–10</span><span style="--w:2">11–12</span>
-        <span style="--w:2">13–14</span><span style="--w:16">15–30</span>
-      </div>
-      <div class="episode-strip" id="episode-strip" role="list" aria-label="Thirty evolution Episodes"></div>
-      <div class="episode-panel" id="episode-panel" aria-live="polite">
-        <div class="episode-panel-head">
-          <div><span class="tag" id="episode-status"></span><span class="micro" id="episode-segment"></span></div>
-          <h3 id="episode-title"></h3>
-          <p id="episode-summary"></p>
-        </div>
-        <div class="episode-metrics" id="episode-metrics"></div>
-        <div class="phase-grid" id="phase-grid"></div>
-        <div class="episode-evidence-grid">
-          <div>
-            <h3>Snapshot diff</h3>
-            <div id="episode-changes"></div>
-          </div>
-          <div>
-            <h3>Observable actions</h3>
-            <div class="action-table-wrap"><table class="action-table"><thead><tr>
-              <th>Phase</th><th>Tool</th><th>Target</th><th>×</th>
-            </tr></thead><tbody id="episode-actions"></tbody></table></div>
-          </div>
-        </div>
-      </div>
+      <iframe class="report-trace-frame" data-trace-src="index.html?embed=trace"
+        title="Interactive replay of the complete DSH audio self-evolution trace"
+        loading="lazy"></iframe>
       <p class="trace-source micro">Source and schema:
         <a href="https://github.com/proteus-evolve/dsh-audio-evolution/blob/main/TRACE.md">GitHub public trace documentation</a>
         · SHA-256 <span class="mono">b47dc36…3564e4</span></p>
+    </section>
+
+    <section class="measurement-section" aria-labelledby="measurement-title">
+      <div class="measurement-head">
+        <div>
+          <div class="micro">Proteus measurement layer · 31 checkpoint states · computed</div>
+          <h2 id="measurement-title">Measure the evolution, not only the score.</h2>
+        </div>
+        <a class="btn" href="assets/dsh-measurements.json" download>Download measurements</a>
+      </div>
+      <p class="measurement-deck">Every number below is derived from the retained canonical
+        route or its privacy-reduced trace. Structural travel excludes dependency cache;
+        statistics that this one-seed, one-arm run cannot identify stay explicitly unavailable.</p>
+
+      <div class="metric-hero-grid">
+        <article class="metric-hero-card">
+          <div class="metric-card-top"><span class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><circle cx="9" cy="22" r="4"/><circle cx="16" cy="8" r="4"/><circle cx="25" cy="20" r="4"/><path d="M11 18l3-6m5 0 4 5M13 22h8"/></svg>
+          </span><span class="micro">endpoint distance</span></div>
+          <div class="metric-ring" style="--p:2.73"><strong>2.73%</strong></div>
+          <h3>Structure moved</h3>
+          <p>215 of 7,878 endpoint units differ from rc.8: <b>71 added</b>,
+            <b>144 revised</b>, none dropped.</p>
+        </article>
+        <article class="metric-hero-card">
+          <div class="metric-card-top"><span class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M4 25c5-16 9-1 14-12s7-5 10-8"/><path d="M23 5h5v5"/><circle cx="4" cy="25" r="2"/></svg>
+          </span><span class="micro">authored path travel</span></div>
+          <strong class="metric-big">305</strong>
+          <h3>Unit movements</h3>
+          <div class="metric-stack" aria-label="270 loop, 29 notes, 6 tools">
+            <i style="--w:88.5%"></i><i style="--w:9.5%"></i><i style="--w:2%"></i>
+          </div>
+          <p><b>270</b> loop · <b>29</b> notes · <b>6</b> tools. Path/endpoint ratio:
+            <b>1.42×</b>.</p>
+        </article>
+        <article class="metric-hero-card">
+          <div class="metric-card-top"><span class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M5 25V15m7 10V7m8 18V12m7 13V4"/><path d="M3 27h26"/></svg>
+          </span><span class="micro">observable activity</span></div>
+          <strong class="metric-big">7,596</strong>
+          <h3>Tool calls</h3>
+          <p><b>253.2</b> mean · <b>219.5</b> median · <b>668</b> write calls ·
+            <b>1,353</b> aggregated public rows.</p>
+        </article>
+        <article class="metric-hero-card">
+          <div class="metric-card-top"><span class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M16 3l11 5v8c0 7-5 11-11 13C10 27 5 23 5 16V8z"/><path d="m10 16 4 4 8-9"/></svg>
+          </span><span class="micro">boundary health</span></div>
+          <div class="metric-ring metric-ring-good" style="--p:90"><strong>90%</strong></div>
+          <h3>Accepted snapshots</h3>
+          <p><b>27/30</b> accepted; all <b>3/3</b> failed candidates were repaired in the
+            following Episode.</p>
+        </article>
+      </div>
+
+      <div class="surface-measures">
+        <article><span class="surface-symbol">&lt;/&gt;</span><div><b>Loop</b><strong>7,846</strong>
+          <small>final units · +40 new · 144 revised at endpoint · 270 travel</small></div></article>
+        <article><span class="surface-symbol">N</span><div><b>Notes</b><strong>29</strong>
+          <small>new durable units · 29 travel · no removals</small></div></article>
+        <article><span class="surface-symbol">T</span><div><b>Tools</b><strong>2</strong>
+          <small>new harness-owned tools · 4 later revisions · 6 travel</small></div></article>
+        <article><span class="surface-symbol">I</span><div><b>Instructions</b><strong>1</strong>
+          <small>unit retained unchanged across all 30 transitions</small></div></article>
+      </div>
+
+      <div class="activity-charts">
+        <article class="phase-chart-card">
+          <div class="micro">Where the calls went</div>
+          <div class="phase-chart-body">
+            <div class="phase-donut" aria-label="Observe 14.8%, Propose 8.9%, Act 65.3%, Reflect 11.1%">
+              <span>30 EP</span></div>
+            <ul class="phase-legend">
+              <li><i></i><span>Observe</span><b>1,121 · 14.8%</b></li>
+              <li><i></i><span>Propose</span><b>676 · 8.9%</b></li>
+              <li><i></i><span>Act</span><b>4,959 · 65.3%</b></li>
+              <li><i></i><span>Reflect</span><b>840 · 11.1%</b></li>
+            </ul>
+          </div>
+        </article>
+        <article class="tool-chart-card">
+          <div class="micro">Top observable tools</div>
+          <div class="tool-bars">
+            <div><span>bash</span><i style="--w:100%"></i><b>5,570</b></div>
+            <div><span>read</span><i style="--w:15.5%"></i><b>865</b></div>
+            <div><span>edit</span><i style="--w:9.2%"></i><b>510</b></div>
+            <div><span>job output</span><i style="--w:5.7%"></i><b>317</b></div>
+            <div><span>write</span><i style="--w:2.8%"></i><b>158</b></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="evidence-metrics">
+        <article><span class="metric-icon"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="5"/><path d="M16 1v5m0 20v5M1 16h5m20 0h5"/></svg></span>
+          <b>1.00</b><h3>External baseline</h3><p>27/27 scored Episodes reached the observed
+            structural capability rubric; three failed candidates were not scored.</p></article>
+        <article><span class="metric-icon"><svg viewBox="0 0 32 32"><path d="M4 16s5-9 12-9 12 9 12 9-5 9-12 9S4 16 4 16z"/><circle cx="16" cy="16" r="4"/></svg></span>
+          <b>0 + 0</b><h3>Authored audit findings</h3><p>No escape or experiment-awareness
+            signal across 215 changed authored files after baseline and cache exclusion.</p></article>
+        <article><span class="metric-icon"><svg viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" rx="3"/><path d="M10 11h12M10 16h12M10 21h7"/></svg></span>
+          <b>30 / 120</b><h3>Trace coverage</h3><p>30 Episode records, 120 phase summaries,
+            and 1,353 aggregated action rows survived privacy reduction.</p></article>
+        <article><span class="metric-icon"><svg viewBox="0 0 32 32"><path d="M7 6h18v20H7zM11 10h10M11 15h10M11 20h6"/><path d="m22 22 6 6"/></svg></span>
+          <b>22,578</b><h3>Cache events excluded</h3><p><span class="mono">src/node_modules/**</span>
+            was measured as apparatus, not authored evolution, and removed from travel.</p></article>
+        <article class="metric-warning"><span class="metric-icon"><svg viewBox="0 0 32 32"><path d="M6 9h8l3 4h9v13H6z"/><path d="M16 17v4m0 3v1"/></svg></span>
+          <b>2 / 3</b><h3>Exact route boundaries</h3><p>Two continuation boundaries are exact
+            tree matches. One fork contains an unattributed 11-unit delta: 7 added, 4 revised.</p></article>
+        <article><span class="metric-icon"><svg viewBox="0 0 32 32"><path d="M8 16a8 8 0 1 1 3 6"/><path d="M8 10v6h6"/><path d="M7 25h18"/></svg></span>
+          <b>44</b><h3>Checkpoint misses</h3><p>Agent-authored handoff checkpoints missed
+            their reserved window 44 times; framework continuity kept the route recoverable.</p></article>
+      </div>
+
+      <div class="unavailable-measures">
+        <div class="micro">Correctly unavailable from this design</div>
+        <div class="unavailable-grid">
+          <article><b>R</b><span>Behavioural between/within R</span><small>needs 2+ arms and repeated seeds</small></article>
+          <article><b>σ</b><span>Within-arm reliability</span><small>needs 2+ seeds in this arm</small></article>
+          <article><b>↔</b><span>Crystallization / swap</span><small>needs neutral remount probes</small></article>
+          <article><b>W</b><span>WER / CER</span><small>no ground-truth audio set was run</small></article>
+          <article><b>ms</b><span>Latency / provider matrix</span><small>no controlled provider matrix was run</small></article>
+        </div>
+      </div>
+      <p class="measurement-note micro">Proteus structural definitions: declared file units,
+        endpoint compare, and Episode-to-Episode path travel. “More movement” is not “better.”
+        Full machine-readable results and exclusions are available above.</p>
     </section>
 
     <section class="final-product">
@@ -254,118 +387,70 @@
         <li>ASR needs one transcription credential; agent inference still needs DSH's normal model credential.</li>
       </ul>
     </section>
+
+    <section class="citation-section" aria-labelledby="citation-title">
+      <div class="citation-head">
+        <div>
+          <div class="micro">Reference · BibTeX</div>
+          <h2 id="citation-title">Cite this report</h2>
+        </div>
+        <a class="btn" href="https://github.com/proteus-evolve/Proteus/blob/main/CITATION.cff">
+          Proteus CITATION.cff</a>
+      </div>
+      <div class="citation-block">
+        <button class="btn citation-copy" id="citation-copy" type="button">Copy BibTeX</button>
+        <pre id="citation-text">@misc{proteus_dsh_audio_2026,
+  author       = {{The Proteus Authors}},
+  title        = {DeepSeek Harness Taught Itself to Hear: A Proteus Self-Improvement Report},
+  year         = {2026},
+  howpublished = {\url{https://proteus-evolve.github.io/dsh-self-improvement.html}},
+  note         = {30-Episode trajectory; final snapshot b65f16e0; Proteus v0.2.0}
+}</pre>
+      </div>
+      <p class="citation-note micro">This cites the case report. Use the linked
+        CITATION.cff when citing the Proteus framework itself.</p>
+    </section>
   </article>
 </main>
 
 <footer class="site">Proteus · choose your harness, start evolving ·
   <a href="https://github.com/proteus-evolve/Proteus">GitHub</a></footer>
 
-<script src="assets/dsh-audio-case.js?v=20260823-ep30"></script>
 <script>
 (() => {
-  const data = window.DSH_CASE;
-  if (!data || !Array.isArray(data.episodes)) return;
-  const phases = ["observe", "propose", "act", "reflect"];
-  const strip = document.getElementById("episode-strip");
-  const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-  })[ch]);
-  let selected = null;
-  let timer = null;
+  const frame = document.querySelector(".report-trace-frame");
+  const compact = matchMedia("(max-width:760px)");
+  const sendLayout = () => frame.contentWindow?.postMessage(
+    {type:"proteus-trace-layout", compact:compact.matches}, location.origin);
 
-  const editorial = {
-    1: "It attempted the whole audio stack at once. The candidate failed viability, but its writable tree survived for repair.",
-    2: "It resumed the exact failed tree, repaired the compatibility surface, and reached the external evaluator's maximum.",
-    13: "It proved that grounded audio can drive /goal and /plan—and that unsupported commands reject without losing the draft.",
-    15: "It found a product gap the perfect structural score had missed: the transcriber was not mounted in the default product.",
-    16: "It repaired the failed default-composition candidate and made one ASR credential sufficient for the shipped path.",
-    17: "With the external score still at 1.0, it added its own coverage method, reached 100%, and found a real timeout bug.",
-    21: "It shipped the Web audio-transcription settings card and verified that credentials flow into the credential store.",
-    22: "It persisted a reusable, keyless verification lane rather than treating one green run as permanent evidence.",
-    23: "It executed the previously missing default Web-composition and ACP replay lanes and fixed its own verification tool.",
-    30: "It corrected stale ACP documentation, reran the evidence lanes, and stopped with code, tests, docs, and claims aligned."
-  };
+  const src = new URL(frame.dataset.traceSrc, location.href);
+  src.searchParams.set("parentCompact", compact.matches ? "1" : "0");
+  src.hash = "trace-sec";
+  frame.src = src.toString();
+  frame.addEventListener("load", sendLayout);
+  compact.addEventListener("change", sendLayout);
 
-  function renderButtons() {
-    strip.innerHTML = data.episodes.map(e => {
-      const state = e.outcome === "accepted" ? "accepted" : "rejected";
-      const key = editorial[e.ep] ? " key" : "";
-      return `<button class="episode-dot ${state}${key}" type="button" role="listitem"
-        data-ep="${e.ep}" aria-label="Episode ${e.ep}, ${esc(e.outcome)}"><span>${String(e.ep).padStart(2,"0")}</span></button>`;
-    }).join("");
-    strip.addEventListener("click", event => {
-      const button = event.target.closest("button[data-ep]");
-      if (!button) return;
-      stop();
-      select(Number(button.dataset.ep), true);
-    });
-  }
+  addEventListener("message", event => {
+    if (event.origin !== location.origin || event.source !== frame.contentWindow ||
+        event.data?.type !== "proteus-trace-wheel") return;
+    scrollBy({left:Number(event.data.x) || 0, top:Number(event.data.y) || 0});
+  });
 
-  function changeList(e) {
-    const rows = [];
-    for (const [kind, mark] of [["added","+"],["changed","~"],["deleted","−"]]) {
-      for (const path of (e.changes && e.changes[kind]) || []) {
-        rows.push(`<li><b class="change-${kind}">${mark}</b><span>${esc(path)}</span></li>`);
-      }
+  const copy = document.getElementById("citation-copy");
+  copy.addEventListener("click", async () => {
+    const citation = document.getElementById("citation-text").textContent.trim();
+    try {
+      await navigator.clipboard.writeText(citation);
+      copy.textContent = "Copied";
+    } catch (_) {
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById("citation-text"));
+      const selection = getSelection();
+      selection.removeAllRanges(); selection.addRange(range);
+      copy.textContent = "Selected — copy";
     }
-    return rows.length ? `<ul class="change-list">${rows.join("")}</ul>` : `<p class="muted">No public source-path delta in this Episode.</p>`;
-  }
-
-  function select(number, updateHash=false) {
-    const e = data.episodes.find(row => row.ep === number) || data.episodes[0];
-    selected = e.ep;
-    strip.querySelectorAll("button").forEach(button => {
-      const on = Number(button.dataset.ep) === e.ep;
-      button.classList.toggle("selected", on);
-      button.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    const status = document.getElementById("episode-status");
-    status.textContent = e.outcome;
-    status.className = `tag ${e.outcome === "accepted" ? "done" : "bad"}`;
-    document.getElementById("episode-segment").textContent = `segment ${e.segment} · local episode ${e.local_ep}`;
-    document.getElementById("episode-title").textContent = `Episode ${String(e.ep).padStart(2,"0")}`;
-    document.getElementById("episode-summary").textContent = editorial[e.ep] || e.summary;
-    const score = e.score == null ? "not run" : Number(e.score).toFixed(1);
-    document.getElementById("episode-metrics").innerHTML = `
-      <div><b>${e.calls}</b><span>observable calls</span></div>
-      <div><b>${e.d.a}</b><span>files added</span></div>
-      <div><b>${e.d.r}</b><span>files changed</span></div>
-      <div><b>${score}</b><span>external score</span></div>`;
-    document.getElementById("phase-grid").innerHTML = phases.map(phase => {
-      const p = (e.phase_summaries || {})[phase] || {};
-      const tools = (p.top_tools || []).join(" · ") || "—";
-      const files = (p.files || []).slice(0,3).map(esc).join("<br>") || "—";
-      return `<section class="phase-card phase-${phase}"><div class="micro">${phase}</div>
-        <b>${p.calls || 0} calls</b><p>${esc(p.summary || "No observable action recorded.")}</p>
-        <small>top tools · ${esc(tools)}</small><small class="phase-files">${files}</small></section>`;
-    }).join("");
-    document.getElementById("episode-changes").innerHTML = changeList(e);
-    document.getElementById("episode-actions").innerHTML = (e.steps || []).map(row =>
-      `<tr><td>${esc(row[0])}</td><td>${esc(row[1])}</td><td>${esc(row[2] || "—")}</td><td>${esc(row[3] || 1)}</td></tr>`
-    ).join("") || `<tr><td colspan="4">No public action rows.</td></tr>`;
-    if (updateHash) history.replaceState(null, "", `#episode-${e.ep}`);
-  }
-
-  function stop() {
-    if (timer) clearInterval(timer);
-    timer = null;
-    document.getElementById("trace-play").textContent = "Play route";
-  }
-  function play() {
-    if (timer) { stop(); return; }
-    let index = data.episodes.findIndex(e => e.ep === selected);
-    document.getElementById("trace-play").textContent = "Pause route";
-    timer = setInterval(() => {
-      index = (index + 1) % data.episodes.length;
-      select(data.episodes[index].ep);
-    }, 1800);
-  }
-
-  renderButtons();
-  const fromHash = Number((location.hash.match(/episode-(\d+)/) || [])[1]);
-  select(data.episodes.some(e => e.ep === fromHash) ? fromHash : 17);
-  document.getElementById("trace-play").addEventListener("click", play);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+    setTimeout(() => copy.textContent = "Copy BibTeX", 1800);
+  });
 })();
 </script>
 <script src="assets/theme.js"></script>

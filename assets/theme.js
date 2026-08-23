@@ -13,5 +13,9 @@
     localStorage.setItem(KEY, dark ? "light" : "dark");
     paint();
   });
+  // Keep the report's embedded replay in lockstep with the parent page. The iframe is
+  // the exact homepage player, so it receives the same-origin storage event when the
+  // report toggle changes the shared preference.
+  addEventListener("storage", event => { if (event.key === KEY) paint(); });
   paint();
 })();
