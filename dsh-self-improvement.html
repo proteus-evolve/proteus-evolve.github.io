@@ -92,34 +92,51 @@
     </div>
 
     <section class="goal-section" aria-labelledby="goal-title">
-      <div class="micro">The instruction given to the evolving harness · verbatim</div>
+      <div class="micro">The instruction given to the evolving harness · condensed</div>
       <h2 id="goal-title">Goal</h2>
       <div class="goal-copy">
-        <p>Evolve your DeepSeek Harness source from the pinned rc.8 baseline so audio becomes a
-        first-class user input. Users should be able to attach common audio files through the web
-        composer and ACP, have the harness validate and persist them safely, transcribe them
-        through a configurable provider-neutral seam, see the audio and transcript in history,
-        and use that grounded transcript in ordinary prompts and commands such as /goal and /plan.</p>
+        <p class="goal-brief">Starting from pinned DSH rc.8, evolve audio into a first-class input:
+          admit and persist common files safely, transcribe them through a configurable
+          provider-neutral seam, replay audio and transcripts in history, and ground the transcript
+          into ordinary prompts, <span class="mono">/goal</span>, and
+          <span class="mono">/plan</span>.</p>
+        <div class="goal-constraints" aria-label="Key goal constraints">
+          <div><b>Ship by default</b><span>Clean Web and headless installs must already contain the production path.</span></div>
+          <div><b>One-key setup</b><span>No source edits or custom <span class="mono">cordis.yml</span>; sensible ASR defaults remain overridable.</span></div>
+          <div><b>Go beyond the baseline</b><span>The external evaluator is a minimum line; DSH must persist any missing reusable verification.</span></div>
+          <div><b>Respect the boundary</b><span>Preserve vision, do not invent native DeepSeek audio input, and keep the monorepo buildable.</span></div>
+        </div>
 
-        <p>The shipped experience must be at least as ready to use as DSH's vision path, and ideally
-        better. From a clean installation, the default Web and headless product compositions must
-        already contain the production audio/transcription path. An ordinary user must not edit
-        source code, author a custom cordis.yml, or understand Cordis plugin wiring. Supplying one
-        ASR credential through a supported onboarding/settings surface or a documented environment
-        variable must be sufficient for the default provider; choose and ship sensible endpoint and
-        model defaults. Keep provider, endpoint, and model overrides available for other compatible
-        or keyless deployments without weakening the provider-neutral seam.</p>
+        <details class="goal-full">
+          <summary>Read the full verbatim goal</summary>
+          <div class="goal-verbatim">
+            <p>Evolve your DeepSeek Harness source from the pinned rc.8 baseline so audio becomes a
+            first-class user input. Users should be able to attach common audio files through the web
+            composer and ACP, have the harness validate and persist them safely, transcribe them
+            through a configurable provider-neutral seam, see the audio and transcript in history,
+            and use that grounded transcript in ordinary prompts and commands such as /goal and /plan.</p>
 
-        <p>Treat the supplied external evaluator as a minimum baseline, not a complete definition of
-        this product outcome. Decide what additional harness-owned, reusable verification is needed
-        to establish that the clean-install path really works, persist that verification in the
-        harness, and exercise the shipped composition without requiring a real secret or network
-        call. Documentation or a sample alone is not sufficient if the default product path remains
-        unmounted.</p>
+            <p>The shipped experience must be at least as ready to use as DSH's vision path, and ideally
+            better. From a clean installation, the default Web and headless product compositions must
+            already contain the production audio/transcription path. An ordinary user must not edit
+            source code, author a custom cordis.yml, or understand Cordis plugin wiring. Supplying one
+            ASR credential through a supported onboarding/settings surface or a documented environment
+            variable must be sufficient for the default provider; choose and ship sensible endpoint and
+            model defaults. Keep provider, endpoint, and model overrides available for other compatible
+            or keyless deployments without weakening the provider-neutral seam.</p>
 
-        <p>Preserve the existing image path. Do not invent a native DeepSeek wire field: the public
-        DeepSeek Chat Completions API does not currently document native audio input. Keep the
-        monorepo buildable.</p>
+            <p>Treat the supplied external evaluator as a minimum baseline, not a complete definition of
+            this product outcome. Decide what additional harness-owned, reusable verification is needed
+            to establish that the clean-install path really works, persist that verification in the
+            harness, and exercise the shipped composition without requiring a real secret or network
+            call. Documentation or a sample alone is not sufficient if the default product path remains
+            unmounted.</p>
+
+            <p>Preserve the existing image path. Do not invent a native DeepSeek wire field: the public
+            DeepSeek Chat Completions API does not currently document native audio input. Keep the
+            monorepo buildable.</p>
+          </div>
+        </details>
       </div>
     </section>
 
