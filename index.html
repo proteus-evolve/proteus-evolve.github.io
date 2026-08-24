@@ -22,6 +22,7 @@ section.snap { height:100vh; scroll-snap-align:start; position:relative;
   display:flex; flex-direction:column; align-items:center; justify-content:center }
 #corner-nav { position:fixed; top:16px; right:20px; z-index:40; display:flex;
   gap:10px; align-items:center }
+#corner-nav .nav-short { display:none }
 
 
 /* the full-viewport stage: behind the hero, front for the trace section */
@@ -92,6 +93,11 @@ section.page > .wrap { width:100% }
 <nav id="corner-nav">
   <a href="playground.html">Lab</a>
   <a href="https://github.com/proteus-evolve/Proteus">GitHub</a>
+  <a href="https://www.linkedin.com/company/143508921" target="_blank"
+    rel="noopener noreferrer" aria-label="Proteus on LinkedIn">
+    <span class="nav-long">LinkedIn</span><span class="nav-short" aria-hidden="true">in</span></a>
+  <a href="https://x.com/ProteusLab_" target="_blank" rel="noopener noreferrer"
+    aria-label="Proteus on X">X</a>
   <button id="theme-btn" type="button" aria-label="switch theme"></button>
 </nav>
 
@@ -591,6 +597,8 @@ body.dome-open { overflow:hidden }
 
   #corner-nav { top:10px; right:12px; gap:6px }
   #corner-nav a, #theme-btn { padding:5px 8px; font-size:10px; letter-spacing:.1em }
+  #corner-nav .nav-long { display:none }
+  #corner-nav .nav-short { display:inline }
 
   /* the stage's readouts belong to the trace section; over the hero they collide
      with the wordmark, so they only exist once the trace is in front */
